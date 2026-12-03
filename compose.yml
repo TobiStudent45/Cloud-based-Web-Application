@@ -112,7 +112,7 @@ services:
       MYSQL_HOST: mysql
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
-      MYSQL_DATABASE: carmanufacturer
+      MYSQL_DATABASE: orders
     depends_on:
       mysql:
         condition: service_healthy
@@ -159,6 +159,7 @@ services:
       - mysql-data:/var/lib/mysql
       - ./db/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
       - ./db/mysql/merchandise.sql:/docker-entrypoint-initdb.d/merchandise.sql:ro
+      - ./db/mysql/orders.sql:/docker-entrypoint-initdb.d/orders.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
       interval: 10s

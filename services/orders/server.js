@@ -17,33 +17,8 @@ const db = mysql.createPool({
   host: process.env.MYSQL_HOST || "mysql",
   user: process.env.MYSQL_USER,
   password: process.env.MYSQL_PASSWORD,
-  database: process.env.MYSQL_DATABASE || "carmanufacturer",
+  database: process.env.MYSQL_DATABASE || "orders",
 });
-
-async function init() {
-  await db.query(`CREATE TABLE IF NOT EXISTS orders (
-    id CHAR(36) PRIMARY KEY,
-    customer_name VARCHAR(120) NOT NULL,
-    email VARCHAR(160) NOT NULL,
-    phone VARCHAR(40) NULL,
-    street VARCHAR(160) NOT NULL,
-    postal_code VARCHAR(20) NOT NULL,
-    city VARCHAR(100) NOT NULL,
-    country VARCHAR(80) NOT NULL,
-    total_cents BIGINT UNSIGNED NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-  )`);
-  await db.query(`CREATE TABLE IF NOT EXISTS order_items (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    order_id CHAR(36) NOT NULL,
-    item_type VARCHAR(20) NOT NULL,
-    title VARCHAR(200) NOT NULL,
-    details JSON NULL,
-    unit_price_cents BIGINT UNSIGNED NOT NULL,
-    quantity INT NOT NULL,
-    FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
-  )`);
-}
 
 app.get("/health", (req, res) => {
   res.json({ status: "ok", service: SERVICE_NAME });
@@ -113,6 +88,4 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: "Bestellung konnte nicht verarbeitet werden" });
 });
 
-init()
-  .then(() => app.listen(PORT, () => console.log(`[${SERVICE_NAME}] läuft auf Port ${PORT}`)))
-  .catch((err) => { console.error(err); process.exit(1); });
+app.listen(PORT, () => console.log(`[${SERVICE_NAME}] läuft auf Port ${PORT}`));
