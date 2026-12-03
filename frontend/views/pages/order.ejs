@@ -24,6 +24,17 @@
       price.textContent = eur(Number(i.unit_price_cents) * i.quantity);
       row.append(name, price);
       box.append(row);
+      const details = typeof i.details === "string" ? JSON.parse(i.details) : i.details;
+      if (i.item_type === "configuration" && details?.configuration) {
+        const options = document.createElement("ul");
+        options.className = "muted";
+        for (const selection of details.configuration.selections) {
+          const option = document.createElement("li");
+          option.textContent = selection.groupLabel + ": " + selection.choiceLabel;
+          options.append(option);
+        }
+        box.append(options);
+      }
     }
     const total = document.createElement("p");
     total.innerHTML = "<strong></strong>";

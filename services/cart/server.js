@@ -12,6 +12,7 @@ const redis = new Redis({
   port: Number(process.env.REDIS_PORT) || 6379,
 });
 const MERCH = process.env.MERCHANDISE_URL || "http://merchandise:3000";
+const CONFIG = process.env.CONFIGURATOR_URL || "http://configurator:3000";
 const TTL = 60 * 60 * 24 * 7;
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -88,6 +89,28 @@ app.post("/items", async (req, res, next) => {
       const existing = await redis.hget(req.cartKey, item.key);
       if (existing) item.quantity += JSON.parse(existing).quantity;
       item.quantity = Math.min(item.quantity, item.maxQuantity);
+    } else if (type === "configuration") {
+      const { configurationId } = req.body;
+      if (typeof configurationId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(configurationId)) {
+        return res.status(400).json({ error: "Ungültige Konfigurations-ID" });
+      }
+      const response = await fetch(`${CONFIG}/configurations/${encodeURIComponent(configurationId)}`, { signal: AbortSignal.timeout(5000) });
+      if (!response.ok) return res.status(response.status === 404 ? 404 : 502).json({ error: "Fahrzeugkonfiguration konnte nicht geladen werden" });
+      const configuration = await response.json();
+      const price = configuration.totals?.totalPriceCents;
+      if (!configuration.vehicle?.name || configuration.currency !== "EUR" || !Number.isSafeInteger(price) || price < 0) {
+        return res.status(502).json({ error: "Die Fahrzeugkonfiguration enthält keinen gültigen Preis" });
+      }
+      item = {
+        key: `configuration:${configuration.id}`,
+        type: "configuration",
+        configurationId: configuration.id,
+        configuration,
+        title: configuration.vehicle.name,
+        unitPriceCents: price,
+        maxQuantity: 1,
+        quantity: 1,
+      };
     } else {
       return res.status(400).json({ error: "Unbekannter Artikeltyp" });
     }

@@ -18,21 +18,26 @@
   </aside>
 </div>
 
-<script>
+<script type="module">
+  import { renderVehiclePreviews } from "/js/cart-vehicles.js";
   const eur = (c) => new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(c / 100);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const itemLink = (i) => i.type === "configuration"
+    ? "/configurator?configuration=" + encodeURIComponent(i.configurationId)
+    : `/merchandise/${i.productId}?from=cart${i.size ? "&size=" + encodeURIComponent(i.size) : ""}`;
 
   function render(cart) {
     document.getElementById("cart-empty").hidden = cart.items.length > 0;
     document.getElementById("cart-content").hidden = cart.items.length === 0;
     document.getElementById("cart-total").textContent = eur(cart.totalCents);
     document.getElementById("cart-items").innerHTML = cart.items.map((i) => `
-      <article class="card cart-item">
-        <a href="/merchandise/${i.productId}?from=cart${i.size ? "&size=" + encodeURIComponent(i.size) : ""}" aria-label="${esc(i.title)} ansehen">
-          ${i.imageUrl ? `<img src="${esc(i.imageUrl)}" alt="">` : `<div class="cart-thumb"></div>`}
+      <article class="card cart-item ${i.type === "configuration" ? "cart-item-vehicle" : ""}">
+        <a href="${esc(itemLink(i))}" aria-label="${esc(i.title)} ansehen">
+          ${i.type === "configuration" ? `<div class="cart-vehicle-preview" data-vehicle-key="${esc(i.key)}" aria-label="Vorschau ${esc(i.title)}"><svg viewBox="0 0 160 90" aria-hidden="true"><path d="M22 56L33 47 50 42 65 29H105L122 45 140 52V65H22Z" fill="#d5d7df"/><path d="M64 34H100L113 46H51Z" fill="#a4abb9"/><circle cx="48" cy="65" r="11" fill="#424652"/><circle cx="119" cy="65" r="11" fill="#424652"/></svg></div>` : i.imageUrl ? `<img src="${esc(i.imageUrl)}" alt="">` : `<div class="cart-thumb"></div>`}
         </a>
         <div>
-          <h3><a class="cart-title" href="/merchandise/${i.productId}?from=cart${i.size ? "&size=" + encodeURIComponent(i.size) : ""}">${esc(i.title)}</a></h3>
+          <h3><a class="cart-title" href="${esc(itemLink(i))}">${esc(i.title)}</a></h3>
+          ${i.type === "configuration" ? `<details class="cart-configuration"><summary>Deine Ausstattung</summary><dl>${(i.configuration?.selections || []).map(s => `<div><dt>${esc(s.groupLabel)}</dt><dd>${esc(s.choiceLabel)}</dd></div>`).join("")}</dl></details>` : ""}
           ${i.size ? `<div class="muted">Größe: ${esc(i.size)}</div>` : ""}
           <div class="cart-qty">
             <button type="button" data-act="dec" data-key="${esc(i.key)}" data-q="${i.quantity}" aria-label="Weniger">−</button>
@@ -43,6 +48,7 @@
         </div>
         <div class="price">${eur(i.unitPriceCents * i.quantity)}</div>
       </article>`).join("");
+    renderVehiclePreviews(document.getElementById("cart-items"), cart.items);
   }
 
   async function call(method, path, body) {

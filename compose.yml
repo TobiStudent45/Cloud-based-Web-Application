@@ -95,11 +95,14 @@ services:
   cart:
     build: ./services/cart
     environment:
+      CONFIGURATOR_URL: http://configurator:3000
       MERCHANDISE_URL: http://merchandise:3000
       REDIS_HOST: redis
       REDIS_PORT: 6379
     depends_on:
       merchandise:
+        condition: service_started
+      configurator:
         condition: service_started
       redis:
         condition: service_healthy

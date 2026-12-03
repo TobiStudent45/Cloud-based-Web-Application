@@ -13,10 +13,9 @@ export function createPricing(root) {
   const total = root.querySelector("#configuration-total-price");
   const header = root.querySelector("#configuration-total-header");
   const items = root.querySelector("#configuration-price-items");
-  const save = root.querySelector("#save-car-configuration");
+  const order = root.querySelector("#order-car-configuration");
   const retry = root.querySelector("#retry-configuration-price");
   const download = root.querySelector("#download-car-configuration");
-  const open = root.querySelector("#open-car-configuration");
   const status = root.querySelector("#configuration-save-status");
   const saved = new Map();
   let state = null;
@@ -25,7 +24,9 @@ export function createPricing(root) {
   let timer;
   let quoteAbort;
   let saving = false;
+  let ordering = false;
   let attempt = null;
+  let downloadUrl = null;
 
   function message(text, error = false) {
     status.textContent = text;
@@ -40,22 +41,34 @@ export function createPricing(root) {
   function showSaved(snapshot) {
     const url = new URL(location.href);
     url.searchParams.set("configuration", snapshot.id);
-    open.href = url.pathname + url.search;
-    download.href = "/api/configurator/configurations/" + snapshot.id + "?download=1";
-    download.download = "konfiguration-" + snapshot.id + ".json";
-    download.hidden = false;
-    open.hidden = false;
+    history.replaceState(null, "", url.pathname + url.search + url.hash);
+    root.dataset.savedConfiguration = snapshot.id;
   }
   function savedForCurrentQuote() {
     const entry = state && saved.get(state.key);
     return quote && entry && fingerprint(entry) === fingerprint(quote) ? entry : null;
   }
-  function updateSaveButton() {
-    const existing = savedForCurrentQuote();
-    save.disabled = saving || !quote || Boolean(existing);
-    save.textContent = saving ? "Wird gespeichert …" : existing ? "Konfiguration gespeichert" : "Konfiguration speichern";
+  function updateActions() {
+    order.disabled = saving || !quote;
+    order.textContent = ordering ? "Wird in den Warenkorb gelegt …" : "Fahrzeug bestellen";
+  }
+  function clearDownload() {
+    if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+    downloadUrl = null;
+    download.removeAttribute("href");
+    download.hidden = true;
+  }
+  function updateDownload() {
+    clearDownload();
+    if (!quote) return;
+    const snapshot = savedForCurrentQuote() || quote;
+    downloadUrl = URL.createObjectURL(new Blob([JSON.stringify(snapshot, null, 2)], { type: "application/json" }));
+    download.href = downloadUrl;
+    download.download = "konfiguration-" + (snapshot.id || snapshot.vehicle.id) + ".json";
+    download.hidden = false;
   }
   function renderQuote(result) {
+    updateDownload();
     base.textContent = formatPrice(result.totals.basePriceCents);
     extras.textContent = formatPrice(result.totals.extrasPriceCents);
     total.textContent = header.textContent = formatPrice(result.totals.totalPriceCents);
@@ -84,8 +97,10 @@ export function createPricing(root) {
     quote = null;
     base.textContent = extras.textContent = total.textContent = header.textContent = "—";
     items.replaceChildren();
-    download.hidden = open.hidden = retry.hidden = true;
-    updateSaveButton();
+    clearDownload();
+    retry.hidden = true;
+    delete root.dataset.savedConfiguration;
+    updateActions();
     message(text);
     clearUrl();
   }
@@ -106,21 +121,18 @@ export function createPricing(root) {
       const existing = savedForCurrentQuote();
       if (existing) {
         showSaved(existing);
-        const url = new URL(open.href);
-        history.replaceState(null, "", url.pathname + url.search);
-        message("Diese Konfiguration ist in der Datenbank gespeichert.");
+        message("Dein Fahrzeug ist bereit zum Bestellen. Du kannst die Auswahl auch als JSON herunterladen.");
       } else {
-        message(saved.has(state.key)
-          ? "Der Preisstand hat sich geändert. Du kannst die Konfiguration erneut speichern."
-          : "Speichere deine Auswahl mit dem aktuellen Preisstand.");
+        message("Dein Fahrzeug ist bereit. Bestelle es oder lade deine Auswahl als JSON herunter.");
       }
-      updateSaveButton();
+      updateActions();
     } catch (error) {
       if (current !== revision) return;
       quote = null;
+      clearDownload();
       retry.hidden = false;
       message("Preisberechnung fehlgeschlagen: " + error.message, true);
-      updateSaveButton();
+      updateActions();
     } finally { clearTimeout(timeout); }
   }
   function update(carId, selections) {
@@ -132,8 +144,9 @@ export function createPricing(root) {
     timer = setTimeout(refresh, 120);
   }
   retry.addEventListener("click", refresh);
-  save.addEventListener("click", async () => {
-    if (!quote || !state || saving) return;
+  async function persistCurrentQuote() {
+    const existing = savedForCurrentQuote();
+    if (existing) return existing;
     const selected = state;
     const quoted = fingerprint(quote);
     if (!attempt || attempt.key !== selected.key || attempt.quote !== quoted) {
@@ -141,25 +154,31 @@ export function createPricing(root) {
     }
     const requestId = attempt.id;
     const current = revision;
-    saving = true;
-    updateSaveButton();
-    message("Deine Konfiguration wird gespeichert …");
+    const snapshot = await request("/api/configurator/configurations", { ...selected.body, requestId }, AbortSignal.timeout(15000));
+    saved.set(selected.key, snapshot);
+    if (current !== revision) throw new Error("Deine Auswahl hat sich geändert. Bitte versuche es mit der aktuellen Konfiguration erneut.");
+    showSaved(snapshot);
+    quote = snapshot;
+    renderQuote(snapshot);
+    return snapshot;
+  }
+  order.addEventListener("click", async () => {
+    if (!quote || !state || saving) return;
+    const current = revision;
+    saving = ordering = true;
+    updateActions();
+    message("Dein Fahrzeug wird für den Warenkorb vorbereitet …");
     try {
-      const snapshot = await request("/api/configurator/configurations", { ...selected.body, requestId }, AbortSignal.timeout(15000));
-      saved.set(selected.key, snapshot);
-      if (current === revision) {
-        showSaved(snapshot);
-        const url = new URL(open.href);
-        history.replaceState(null, "", url.pathname + url.search);
-        message("Gespeichert. Du kannst die Konfiguration wieder öffnen oder als JSON herunterladen.");
-        quote = snapshot;
-        renderQuote(snapshot);
-      }
+      const snapshot = await persistCurrentQuote();
+      if (current !== revision) throw new Error("Deine Auswahl hat sich geändert. Bitte erneut bestellen.");
+      const cart = await request("/api/cart/items", { type: "configuration", configurationId: snapshot.id }, AbortSignal.timeout(15000));
+      document.dispatchEvent(new CustomEvent("cart:changed", { detail: cart }));
+      location.href = "/shoppingcart";
     } catch (error) {
-      if (current === revision) message("Speichern fehlgeschlagen: " + error.message + " Du kannst es erneut versuchen.", true);
+      message("Fahrzeug konnte nicht hinzugefügt werden: " + error.message, true);
     } finally {
-      saving = false;
-      updateSaveButton();
+      saving = ordering = false;
+      updateActions();
     }
   });
 

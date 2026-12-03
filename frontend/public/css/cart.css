@@ -23,3 +23,16 @@
 .cart-item > a { display: block; line-height: 0; }
 .cart-title { color: inherit; text-decoration: none; }
 .cart-title:hover { text-decoration: underline; }
+.cart-configuration { margin: 10px 0; font-size: .9rem; }
+.cart-configuration dl > div { display: flex; gap: 12px; justify-content: space-between; }
+.cart-configuration dd { margin: 0; text-align: right; }
+.cart-thumb { display: grid; place-items: center; padding: 8px; text-align: center; }
+.cart-item-vehicle { grid-template-columns: 160px minmax(0, 1fr) auto; }
+.cart-vehicle-preview { position: relative; width: 160px; height: 110px; overflow: hidden; border-radius: var(--radius); background: linear-gradient(145deg, #f8f8fa, #ededf2); }
+.cart-vehicle-preview > svg { position: absolute; inset: 0; width: 100%; height: 100%; padding: 15px; }
+.cart-vehicle-preview model-viewer { display: block; width: 100%; height: 100%; pointer-events: none; --poster-color: transparent; }
+@media (max-width: 600px) {
+  .cart-item-vehicle { grid-template-columns: 110px minmax(0, 1fr); gap: 12px; }
+  .cart-item-vehicle .cart-vehicle-preview { width: 110px; height: 90px; }
+  .cart-item-vehicle > .price { grid-column: 2; }
+}

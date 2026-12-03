@@ -52,7 +52,9 @@ app.post("/", async (req, res, next) => {
           b.street.trim(), b.postalCode.trim(), b.city.trim(), b.country.trim(), cart.totalCents]
       );
       for (const i of cart.items) {
-        const details = { productId: i.productId, size: i.size };
+        const details = i.type === "configuration"
+          ? { configurationId: i.configurationId, configuration: i.configuration }
+          : { productId: i.productId, size: i.size };
         await conn.execute(
           `INSERT INTO order_items (order_id, item_type, title, details, unit_price_cents, quantity)
            VALUES (?, ?, ?, ?, ?, ?)`,
