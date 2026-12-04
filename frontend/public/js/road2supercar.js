@@ -6,7 +6,6 @@
 //
 // Which car drives: ?configuration=<id> (button in the configurator) -> last saved configuration (localStorage)
 // -> first standard car. Car, model and configuration come from the configurator service via the gateway.
-// The road2supercar service only keeps the show statistics (visitors, photos) in Redis.
 
 const stage = document.querySelector("#r2s");
 const $ = (selector) => stage?.querySelector(selector);
@@ -272,7 +271,7 @@ async function main() {
     camera.lookAt(lookCurrent);
   }
 
-  // ---------- details, statistics ----------
+  // ---------- details ----------
   let current = null; // { car, snapshot, sourceText }
 
   function renderDetails(entry) {
@@ -289,24 +288,6 @@ async function main() {
     }));
   }
 
-  async function api(path, body) {
-    const response = await fetch("/api/road2supercar" + path, {
-      method: body ? "POST" : "GET", headers: body ? { "Content-Type": "application/json" } : undefined,
-      body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(8000),
-    });
-    if (!response.ok) throw new Error("Status " + response.status);
-    return response.json();
-  }
-  const renderStats = () => {}; // the show statistics are still counted in the service, but no longer shown
-  let reportedFlashes = 0;
-  setInterval(() => {
-    if (mode !== "show") return;
-    const delta = Math.min(60, show.flashes - reportedFlashes);
-    if (delta < 1) return;
-    reportedFlashes += delta;
-    api("/show/photos", { count: delta }).then(renderStats).catch(() => {});
-  }, 8000);
-
   function showPanel() {
     if (shownPanel) return;
     shownPanel = true;
@@ -315,7 +296,6 @@ async function main() {
     $("#r2s-skip").hidden = true;
     renderDetails(current);
     $("#r2s-panel").hidden = false;
-    api("/show/visit", { carName: current.car ? current.car.name : "Super Car" }).then(renderStats).catch(() => api("/show").then(renderStats).catch(() => {}));
   }
 
   // ---------- play / replay / drive ----------
@@ -364,7 +344,6 @@ async function main() {
       carRoot.traverse((o) => o.layers.set(1)); // layer 1: the player's own car is not shown in the rear-view mirror
     }
     time = 0; snap = true; userYaw = 0; cheered = false; yawReady = false; speed = 0;
-    reportedFlashes = show.flashes;
     show.resetFlashes(T_FLASH);
     placeCar(0, 0);
     camera.position.copy(SKY_A);
