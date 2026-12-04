@@ -4,8 +4,7 @@
 
 <section class="configurator" aria-labelledby="configurator-title">
   <header class="configurator-heading">
-    <p class="configurator-eyebrow">Aureo / Konfigurator</p>
-    <h1 id="configurator-title">Dein Fahrzeug. Deine Perspektive.</h1>
+    <p class="configurator-eyebrow" id="configurator-title">Aureo / Konfigurator</p>
   </header>
 
   <% if (apiError) { %>
@@ -51,7 +50,6 @@
         <details class="card configurator-step configurator-customization" id="customization-step" name="configurator-steps">
           <summary class="configurator-step-heading" aria-disabled="true">
             <span class="configurator-eyebrow">02 / Dein Stil</span>
-            <span class="configurator-step-title" id="customization-title">Mach ihn zu deinem.</span>
             <span class="configurator-step-meta" id="customization-step-hint">Wähle zuerst ein Modell.</span>
           </summary>
           <div class="configurator-step-content">
@@ -90,9 +88,10 @@
             <p id="car-status-text">Wähle zuerst dein Fahrzeug aus.</p>
           </div>
         </div>
-        <div class="configurator-toolbar">
-          <p class="muted">Ziehen zum Drehen · Scrollen oder zwei Finger zum Zoomen</p>
-          <button type="button" class="configurator-reset" id="reset-car-camera" disabled>Ansicht zurücksetzen</button>
+        <div class="configurator-toolbar configurator-save-actions">
+          <button type="button" class="btn" id="order-car-configuration" disabled>Fahrzeug bestellen</button>
+          <button type="button" class="configurator-reset" id="ai-open" disabled>Du. Am Steuer. · Aureo AI</button>
+          <button type="button" class="configurator-reset" id="road-open" disabled>Fahrzeug fahren · Road2Supercar</button>
         </div>
         <div class="configurator-summary" id="configuration-summary" hidden>
           <p class="configurator-eyebrow">Deine Auswahl</p>
@@ -115,9 +114,6 @@
           <ul id="configuration-price-items"></ul>
         </details>
         <div class="configurator-save-actions">
-          <button type="button" class="btn" id="order-car-configuration" disabled>Fahrzeug bestellen</button>
-          <button type="button" class="configurator-reset" id="ai-open" disabled>Du. Am Steuer. · Aureo AI</button>
-          <button type="button" class="configurator-reset" id="road-open" disabled>Fahrzeug fahren · Road2Supercar</button>
           <button type="button" class="configurator-reset" id="retry-configuration-price" hidden>Preis erneut laden</button>
           <a class="configurator-reset" id="download-car-configuration" hidden>JSON herunterladen</a>
         </div>

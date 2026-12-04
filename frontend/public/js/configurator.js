@@ -10,7 +10,6 @@ if (root) {
   const stage = root.querySelector("#car-stage");
   const status = root.querySelector("#car-status");
   const statusText = root.querySelector("#car-status-text");
-  const reset = root.querySelector("#reset-car-camera");
   const title = root.querySelector("#selected-car-name");
   const description = root.querySelector("#selected-car-description");
   const customizationStatus = root.querySelector("#customization-status");
@@ -93,8 +92,8 @@ if (root) {
     interiorViews.hidden = area !== "interior" || !interiorCameras[activeCarId];
     viewLabel.textContent = area === "interior" ? "3D / Innenraum" : "3D / Außenansicht";
     customizationStatus.textContent = area === "interior"
-      ? "Gestalte Lederflächen, Alcantara und Sicherheitsgurte."
-      : "Deine Auswahl erscheint direkt am Fahrzeug.";
+      ? ""
+      : "";
     if (moveCamera) resetCamera();
   }
 
@@ -219,7 +218,7 @@ if (root) {
       return [{ ...group, section: group.section || "exterior", materials: targets, output, radios, summaryValue, fieldset, summaryGroup }];
     });
     customizationStatus.textContent = activeGroups.length
-      ? "Deine Auswahl erscheint direkt am Fahrzeug."
+      ? ""
       : "Für dieses Modell stehen noch keine Anpassungen zur Verfügung.";
     summary.hidden = !activeGroups.length;
     resetConfiguration.hidden = !activeGroups.length;
@@ -240,7 +239,6 @@ if (root) {
     statusText.textContent = text;
     status.hidden = false;
     stage.setAttribute("aria-busy", String(loading));
-    reset.disabled = true;
   }
 
   function loadViewerLibrary() {
@@ -333,7 +331,6 @@ if (root) {
         if (selection !== current) return;
         status.hidden = true;
         stage.setAttribute("aria-busy", "false");
-        reset.disabled = false;
         const availableOptions = await options;
         if (selection !== current) return;
         initializeConfiguration(element, button.dataset.carId, availableOptions);
@@ -358,7 +355,6 @@ if (root) {
   }
 
   buttons.forEach((button) => button.addEventListener("click", () => selectCar(button)));
-  reset.addEventListener("click", resetCamera);
   const savedId = new URLSearchParams(location.search).get("configuration");
   async function restoreDraft() {
     let draft = null;

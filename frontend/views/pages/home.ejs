@@ -23,44 +23,6 @@
     </div>
   </section>
 
-  <div class="wrap stage-wrap">
-    <div class="stage" id="home-stage">
-      <figure class="s-l"><img src="<%= productPicturesUrl %>/sportscar-front-detail.jpg" alt="Frontpartie eines schwarzen Sportwagens" width="800" height="1422" /></figure>
-      <figure class="s-c"><img src="<%= productPicturesUrl %>/sportscar-red-rear.jpg" alt="Roter Sportwagen mit Rundscheinwerfern" width="1200" height="675" /></figure>
-      <figure class="s-r"><img src="<%= productPicturesUrl %>/sportscar-interior.jpg" alt="Cockpit mit Alcantara-Lenkrad" width="800" height="1200" /></figure>
-      <span class="hbadge b1" aria-hidden="true" style="--bd:.05s;--fx:18;--fy:12;--rot:-4deg"><span class="bi"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16.008v-8.018a1.98 1.98 0 0 0-1-1.717l-7-4.008a2.016 2.016 0 0 0-2 0l-7 4.008c-.619.355-1 1.01-1 1.718v8.018c0 .709.381 1.363 1 1.717l7 4.008a2.016 2.016 0 0 0 2 0l7-4.008c.619-.355 1-1.01 1-1.718z"/><path d="M12 22v-10"/><path d="M12 12l8.73-5.04"/><path d="M3.27 6.96l8.73 5.04"/></svg></span>3D live konfigurierbar</span>
-      <span class="hbadge b2" aria-hidden="true" style="--bd:.2s;--fx:-20;--fy:9;--rot:3deg"><span class="bi"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3v7h6l-8 11v-7H5l8-11"/></svg></span>612 PS</span>
-      <span class="hbadge b3" aria-hidden="true" style="--bd:.35s;--fx:19;--fy:-20;--rot:3deg"><span class="bi"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></span>Keramikbremsen</span>
-      <span class="hbadge b4" aria-hidden="true" style="--bd:.5s;--fx:-21;--fy:-24;--rot:-3deg"><span class="bi"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5h12l3 5-8.5 9.5a.7.7 0 0 1-1 0L3 10l3-5"/><path d="M10 12 8 9.8 8.6 9"/></svg></span>Carbon und Alcantara</span>
-    </div>
-  </div>
-
-  <div class="wrap">
-    <div class="stats rv" aria-label="Aureo in Zahlen">
-      <div><b data-n="2011" data-from="1990" data-plain="1">2011</b><span>Gegründet</span></div>
-      <div><b data-n="18400">18.400</b><span>Ausgelieferte Fahrzeuge</span></div>
-      <div><b data-n="42">42</b><span>Märkte weltweit</span></div>
-      <div><b data-n="1020">1.020</b><span>Mitarbeitende</span></div>
-    </div>
-  </div>
-
-  <div class="marq rv" aria-label="Fotogalerie">
-    <div class="track">
-      <% const marq = [
-        ['marquee-01', 'Oranger Sportwagen in Seitenansicht'],
-        ['marquee-02', 'Blauer Sportwagen auf der Straße'],
-        ['marquee-03', 'Weißes Coupé vor einer Ziegelwand'],
-        ['marquee-04', 'Rad mit Bremssattel eines Sportwagens'],
-        ['marquee-05', 'Sportwagen mit Rücklichtern bei Nacht'],
-        ['marquee-06', 'Roter Sportwagen in der Stadt bei Nacht'],
-        ['marquee-07', 'Heckpartie eines grauen Supersportwagens'],
-        ['marquee-08', 'Roter Sportwagen von vorne']
-      ]; %>
-      <% marq.forEach(function (m) { %><img src="<%= productPicturesUrl %>/<%= m[0] %>.jpg" alt="<%= m[1] %>" width="300" height="200" loading="lazy" /><% }); %>
-      <% marq.forEach(function (m) { %><img src="<%= productPicturesUrl %>/<%= m[0] %>.jpg" alt="" aria-hidden="true" width="300" height="200" loading="lazy" /><% }); %>
-    </div>
-  </div>
-
   <section class="sec" aria-labelledby="home-features">
     <div class="wrap">
       <h2 id="home-features" class="rv">Alles an einem Ort.</h2>
@@ -134,6 +96,44 @@
 
     </div>
   </section>
+
+  <div class="wrap stage-wrap">
+    <div class="stage" id="home-stage">
+      <figure class="s-l"><img src="<%= productPicturesUrl %>/sportscar-front-detail.jpg" alt="Frontpartie eines schwarzen Sportwagens" width="800" height="1422" /></figure>
+      <figure class="s-c"><img src="<%= productPicturesUrl %>/sportscar-red-rear.jpg" alt="Roter Sportwagen mit Rundscheinwerfern" width="1200" height="675" /></figure>
+      <figure class="s-r"><img src="<%= productPicturesUrl %>/sportscar-interior.jpg" alt="Cockpit mit Alcantara-Lenkrad" width="800" height="1200" /></figure>
+      <span class="hbadge b1" aria-hidden="true" style="--bd:.05s;--fx:18;--fy:12;--rot:-4deg"><span class="bi"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16.008v-8.018a1.98 1.98 0 0 0-1-1.717l-7-4.008a2.016 2.016 0 0 0-2 0l-7 4.008c-.619.355-1 1.01-1 1.718v8.018c0 .709.381 1.363 1 1.717l7 4.008a2.016 2.016 0 0 0 2 0l7-4.008c.619-.355 1-1.01 1-1.718z"/><path d="M12 22v-10"/><path d="M12 12l8.73-5.04"/><path d="M3.27 6.96l8.73 5.04"/></svg></span>3D live konfigurierbar</span>
+      <span class="hbadge b2" aria-hidden="true" style="--bd:.2s;--fx:-20;--fy:9;--rot:3deg"><span class="bi"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3v7h6l-8 11v-7H5l8-11"/></svg></span>612 PS</span>
+      <span class="hbadge b3" aria-hidden="true" style="--bd:.35s;--fx:19;--fy:-20;--rot:3deg"><span class="bi"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></span>Keramikbremsen</span>
+      <span class="hbadge b4" aria-hidden="true" style="--bd:.5s;--fx:-21;--fy:-24;--rot:-3deg"><span class="bi"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5h12l3 5-8.5 9.5a.7.7 0 0 1-1 0L3 10l3-5"/><path d="M10 12 8 9.8 8.6 9"/></svg></span>Carbon und Alcantara</span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="stats rv" aria-label="Aureo in Zahlen">
+      <div><b data-n="2011" data-from="1990" data-plain="1">2011</b><span>Gegründet</span></div>
+      <div><b data-n="18400">18.400</b><span>Ausgelieferte Fahrzeuge</span></div>
+      <div><b data-n="42">42</b><span>Märkte weltweit</span></div>
+      <div><b data-n="1020">1.020</b><span>Mitarbeitende</span></div>
+    </div>
+  </div>
+
+  <div class="marq rv" aria-label="Fotogalerie">
+    <div class="track">
+      <% const marq = [
+        ['marquee-01', 'Oranger Sportwagen in Seitenansicht'],
+        ['marquee-02', 'Blauer Sportwagen auf der Straße'],
+        ['marquee-03', 'Weißes Coupé vor einer Ziegelwand'],
+        ['marquee-04', 'Rad mit Bremssattel eines Sportwagens'],
+        ['marquee-05', 'Sportwagen mit Rücklichtern bei Nacht'],
+        ['marquee-06', 'Roter Sportwagen in der Stadt bei Nacht'],
+        ['marquee-07', 'Heckpartie eines grauen Supersportwagens'],
+        ['marquee-08', 'Roter Sportwagen von vorne']
+      ]; %>
+      <% marq.forEach(function (m) { %><img src="<%= productPicturesUrl %>/<%= m[0] %>.jpg" alt="<%= m[1] %>" width="300" height="200" loading="lazy" /><% }); %>
+      <% marq.forEach(function (m) { %><img src="<%= productPicturesUrl %>/<%= m[0] %>.jpg" alt="" aria-hidden="true" width="300" height="200" loading="lazy" /><% }); %>
+    </div>
+  </div>
 
   <%# Timeline "Unsere Geschichte" ausgeblendet (auf Wunsch) %>
   <%/*

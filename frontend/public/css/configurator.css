@@ -1,12 +1,11 @@
 .configurator-heading { margin: 12px 0 28px; }
-.configurator-heading h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1.15; }
 .configurator-eyebrow { margin: 0 0 12px; color: var(--text-muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .13em; }
 .configurator-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-areas: "preview steps" "pricing steps"; gap: var(--gap); align-items: start; }
 .configurator-layout > * { min-width: 0; }
 .configurator-steps { grid-area: steps; display: grid; gap: var(--gap); }
 .configurator-preview { grid-area: preview; }
 .configurator-step { padding: 0; overflow: hidden; }
-.configurator-step-heading { position: relative; padding: 20px 42px 20px 20px; list-style: none; cursor: pointer; }
+.configurator-step-heading { position: relative; padding: 16px 42px 12px 20px; list-style: none; cursor: pointer; }
 .configurator-step-heading::-webkit-details-marker { display: none; }
 .configurator-step-heading::after { content: "+"; position: absolute; top: 18px; right: 20px; color: var(--text-muted); font-size: 1.25rem; }
 .configurator-step[open] > .configurator-step-heading::after { content: "−"; }
@@ -22,7 +21,7 @@
 .configurator-step-heading[aria-disabled="true"] { cursor: default; }
 .configurator-step-heading[aria-disabled="true"]::after { opacity: .4; }
 .configurator-step-heading:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: var(--radius-lg); }
-.configurator-step-content { padding: 0 20px 20px; }
+.configurator-step-content { padding: 0 20px 16px; }
 .configurator-models { display: grid; gap: 12px; }
 .configurator-model { display: flex; align-items: center; gap: 14px; width: 100%; padding: 18px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); color: var(--text); text-align: left; font: inherit; cursor: pointer; }
 .configurator-model:hover { border-color: var(--text-muted); }
@@ -53,27 +52,29 @@
 .configurator-status p { max-width: 36ch; }
 .configurator-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 24px; border-top: 1px solid var(--border); }
 .configurator-toolbar p { margin: 0; font-size: .75rem; }
+.configurator-toolbar.configurator-save-actions { justify-content: flex-start; margin-top: 0; }
 .configurator-reset { flex-shrink: 0; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font: inherit; font-size: .75rem; background: var(--surface-2); color: var(--text); cursor: pointer; }
 .configurator-reset:disabled { opacity: .4; cursor: not-allowed; }
-.configurator-area-switch { display: flex; padding: 4px; gap: 4px; margin: 18px 0 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); }
+.configurator-area-switch { display: flex; padding: 3px; gap: 4px; margin: 4px 0 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); }
 .configurator-area-switch[hidden] { display: none; }
-.configurator-area-switch button { flex: 1; padding: 8px 12px; border: 0; border-radius: 6px; color: var(--text-muted); background: transparent; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
+.configurator-area-switch button { flex: 1; padding: 6px 12px; border: 0; border-radius: 6px; color: var(--text-muted); background: transparent; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
 .configurator-area-switch button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
 .configurator-area-switch button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .configurator-area-switch button:disabled { opacity: .4; cursor: not-allowed; }
-.configurator-customization-note { font-size: .8rem; margin: 0 0 20px; }
-.configurator-option-group { padding: 0; margin: 0 0 22px; border: 0; min-width: 0; }
+.configurator-customization-note { font-size: .8rem; margin: 0 0 12px; }
+.configurator-customization-note:empty { display: none; }
+.configurator-option-group { padding: 0; margin: 0 0 12px; border: 0; min-width: 0; }
 .configurator-option-group[hidden], .configurator-summary dl > div[hidden] { display: none; }
-.configurator-option-group legend { width: 100%; padding: 0; margin-bottom: 10px; font-size: .85rem; font-weight: 600; }
+.configurator-option-group legend { width: 100%; padding: 0; margin-bottom: 6px; font-size: .85rem; font-weight: 600; }
 .configurator-option-group output { display: block; margin-top: 2px; font-size: .75rem; font-weight: 400; color: var(--text-muted); }
-.configurator-choices { display: flex; flex-wrap: wrap; gap: 10px; }
+.configurator-choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .configurator-choice { position: relative; cursor: pointer; }
 .configurator-choice input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
-.configurator-swatch { display: block; width: 36px; height: 36px; border: 1px solid rgba(255, 255, 255, .25); border-radius: 50%; pointer-events: none; }
+.configurator-swatch { display: block; width: 28px; height: 28px; border: 1px solid rgba(255, 255, 255, .25); border-radius: 50%; pointer-events: none; }
 .configurator-choice input:checked + span { outline: 2px solid var(--accent); outline-offset: 3px; }
 .configurator-choice input:focus-visible + span { outline: 2px solid var(--text); outline-offset: 4px; }
 .configurator-choice input:disabled + span { opacity: .35; filter: grayscale(1); }
-.configurator-choice-text { display: block; border: 1px solid var(--border); border-radius: 6px; padding: 6px 9px; font-size: .75rem; background: var(--surface-2); pointer-events: none; }
+.configurator-choice-text { display: block; border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-size: .75rem; background: var(--surface-2); pointer-events: none; }
 .configurator-choice input:checked + .configurator-choice-text { color: var(--accent); border-color: var(--accent); outline: none; }
 .configurator-choice input:focus-visible + .configurator-choice-text { outline: 2px solid var(--text); outline-offset: 3px; }
 .configurator-reset-all { width: 100%; margin-top: 2px; }
