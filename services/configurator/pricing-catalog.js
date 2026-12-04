@@ -1,4 +1,4 @@
-// Fictional EUR demo prices in integer cents. Seed missing prices only.
+// EUR list prices in integer cents. Seed missing prices only.
 module.exports = {
   lambo: {
     basePriceCents: 28500000,

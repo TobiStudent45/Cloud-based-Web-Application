@@ -32,6 +32,12 @@ if (root) {
   const pricingPanel = root.querySelector(".configurator-pricing");
   const priceBadge = root.querySelector("#configuration-price-badge");
   let modelChosen = false;
+  // The last choice (car + options) is remembered in this browser and restored when the page opens again.
+  const DRAFT_KEY = "configurator-draft";
+  function saveDraft() {
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ carId: activeCarId, choices: Object.fromEntries(activeChoices) })); }
+    catch { /* storage may be blocked */ }
+  }
 
   customizationHeading.addEventListener("click", (event) => {
     if (!modelChosen) event.preventDefault();
@@ -137,6 +143,7 @@ if (root) {
     }
     resetConfiguration.disabled = activeGroups.every((group) => activeChoices.get(group.id) === "original");
     if (activeChoices) pricing.update(activeCarId, Object.fromEntries(activeGroups.map((group) => [group.id, activeChoices.get(group.id)])));
+    if (activeChoices && activeCarId) saveDraft();
   }
 
   function initializeConfiguration(element, carId, options) {
@@ -353,8 +360,17 @@ if (root) {
   buttons.forEach((button) => button.addEventListener("click", () => selectCar(button)));
   reset.addEventListener("click", resetCamera);
   const savedId = new URLSearchParams(location.search).get("configuration");
+  async function restoreDraft() {
+    let draft = null;
+    try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch { return; }
+    const button = draft && buttons.find((item) => item.dataset.carId === draft.carId);
+    if (!button || selection) return;
+    // Unknown options fall back to "original" when the car's options load.
+    choicesByCar.set(draft.carId, new Map(Object.entries(draft.choices || {})));
+    await selectCar(button);
+  }
   async function initializePage() {
-    if (!savedId) return;
+    if (!savedId) return restoreDraft();
     try {
       const response = await fetch("/api/configurator/configurations/" + encodeURIComponent(savedId), { signal: AbortSignal.timeout(10000) });
       const snapshot = await response.json();

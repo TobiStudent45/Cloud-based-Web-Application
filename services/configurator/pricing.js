@@ -51,7 +51,7 @@ function createQuote(car, groups, requested) {
   const extrasPriceCents = money(selections.reduce((total, choice) => total + choice.priceCents, 0));
   const totalPriceCents = money(basePriceCents + extrasPriceCents);
   return {
-    schemaVersion: 1, currency: "EUR", pricingType: "demo",
+    schemaVersion: 1, currency: "EUR", pricingType: "list",
     vehicle: { id: car.id, name: car.name, modelFile: car.model_file, basePriceCents },
     selections, totals: { basePriceCents, extrasPriceCents, totalPriceCents },
   };

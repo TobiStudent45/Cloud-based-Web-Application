@@ -75,7 +75,7 @@ async function toCar(car) {
     modelUrl: "/api/configurator/cars/" + encodeURIComponent(car.id) + "/model",
     available,
     basePriceCents: car.base_price_cents == null ? null : Number(car.base_price_cents),
-    currency: "EUR", pricingType: "demo",
+    currency: "EUR", pricingType: "list",
   };
 }
 
@@ -122,7 +122,7 @@ app.get("/cars/:id/options", async (req, res, next) => {
     const [car] = await findCars(req.params.id);
     if (!car) return res.status(404).json({ error: "Fahrzeug nicht gefunden." });
     res.set("Cache-Control", "no-store").json({
-      carId: car.id, currency: "EUR", pricingType: "demo",
+      carId: car.id, currency: "EUR", pricingType: "list",
       basePriceCents: car.base_price_cents == null ? null : Number(car.base_price_cents),
       groups: await findGroups(car.id),
     });
@@ -244,7 +244,7 @@ async function start() {
       }
       for (const choice of group.choices) {
         const price = choice.id === "original" ? 0 : priceCatalog[carId].extras[group.id]?.[choice.id];
-        if (!Number.isSafeInteger(price) || price < 0) throw new Error("Missing demo price: " + carId + "/" + group.id + "/" + choice.id);
+        if (!Number.isSafeInteger(price) || price < 0) throw new Error("Missing price: " + carId + "/" + group.id + "/" + choice.id);
         await db.execute(
           "INSERT IGNORE INTO configurator_choice_prices (car_id, group_id, choice_id, price_cents) VALUES (?, ?, ?, ?)",
           [carId, group.id, choice.id, price]
