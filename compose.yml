@@ -21,8 +21,6 @@ services:
     depends_on:
       configurator:
         condition: service_healthy
-      productinfo:
-        condition: service_started
       merchandise:
         condition: service_started
       cart:
@@ -54,18 +52,6 @@ services:
       timeout: 5s
       retries: 5
       start_period: 20s
-    depends_on:
-      mysql:
-        condition: service_healthy
-    networks: [app-net]
-
-  productinfo:
-    build: ./services/productinfo
-    environment:
-      MYSQL_HOST: mysql
-      MYSQL_USER: ${MYSQL_USER}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
-      MYSQL_DATABASE: carmanufacturer
     depends_on:
       mysql:
         condition: service_healthy
