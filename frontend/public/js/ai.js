@@ -8,7 +8,7 @@ const CAR_KEY = "aureo-ai-car";
 const MAX_SIDE = 1024;
 
 const LABELS = {
-  hairStyle: { bald: "Glatze", buzz: "Buzzcut", short: "Kurz", sidepart: "Seitenscheitel", curly: "Locken", afro: "Afro", "long-straight": "Lang, glatt", "long-wavy": "Lang, wellig", bun: "Dutt", ponytail: "Pferdeschwanz" },
+  hairStyle: { bald: "Glatze", buzz: "Buzzcut", short: "Kurz", sidepart: "Seitenscheitel", pixie: "Pixie", bob: "Bob", medium: "Schulterlang", curly: "Locken", afro: "Afro", "long-straight": "Lang, glatt", "long-wavy": "Lang, wellig", bun: "Dutt", ponytail: "Pferdeschwanz" },
   facialHair: { none: "Keiner", stubble: "Dreitagebart", mustache: "Schnurrbart", goatee: "Kinnbart", "full-beard": "Vollbart" },
   glasses: { none: "Keine", round: "Rund", rectangular: "Eckig", sunglasses: "Sonnenbrille" },
   headwear: { none: "Keine", cap: "Cap", beanie: "Mütze" },
@@ -64,11 +64,16 @@ if (form) {
   const loader = $("#ai-loader");
   const loaderText = $("#ai-loader-text");
   const resultImage = $("#ai-result-image");
+  const zoom = $("#ai-zoom");
   const actions = $("#ai-actions");
   const download = $("#ai-download");
   const retry = $("#ai-retry");
   const traits = $("#ai-traits");
   const traitsList = $("#ai-traits-list");
+  const lightbox = document.querySelector("#ai-lightbox");
+  const lightboxImage = document.querySelector("#ai-lightbox-image");
+  const lightboxDownload = document.querySelector("#ai-lightbox-download");
+  const lightboxClose = document.querySelector("#ai-lightbox-close");
 
   const car = readCar();
   let carBox = null;
@@ -142,7 +147,7 @@ if (form) {
     if (value) {
       loaderText.textContent = text;
       resultEmpty.hidden = true;
-      resultImage.hidden = true;
+      zoom.hidden = true;
       actions.hidden = true;
       status.classList.remove("ai-error");
       status.textContent = text;
@@ -191,14 +196,16 @@ if (form) {
     });
     const png = await svgToPng(svg);
     resultImage.src = png;
-    resultImage.hidden = false;
+    zoom.hidden = false;
     download.href = png;
+    lightboxImage.src = png;
+    lightboxDownload.href = png;
     actions.hidden = false;
   }
 
   async function create() {
     if (busy || !car || !selfie || !consent.checked) return;
-    setBusy(true, "Gemini schaut sich dein Foto an …");
+    setBusy(true, "Aureo AI analysiert dein Foto …");
     try {
       const response = await fetch("/api/ai/avatar", {
         method: "POST",
@@ -216,8 +223,8 @@ if (form) {
       status.textContent = "Fertig! Andere Umgebung? Einfach wählen, das Bild passt sich sofort an.";
     } catch (error) {
       setBusy(false);
-      resultEmpty.hidden = !resultImage.hidden;
-      if (!resultImage.hidden) actions.hidden = false;
+      resultEmpty.hidden = !zoom.hidden;
+      if (!zoom.hidden) actions.hidden = false;
       showError(error.name === "TimeoutError" ? "Das hat zu lange gedauert. Bitte erneut versuchen." : error.message);
     }
   }
@@ -237,6 +244,13 @@ if (form) {
     create();
   });
   retry.addEventListener("click", create);
+
+  // Large view: click the finished image, close with the button, Esc or a click next to the image.
+  zoom.addEventListener("click", () => lightbox.showModal());
+  lightboxClose.addEventListener("click", () => lightbox.close());
+  lightbox.addEventListener("click", (event) => {
+    if (event.target === lightbox) lightbox.close();
+  });
 
   updateButton();
 }

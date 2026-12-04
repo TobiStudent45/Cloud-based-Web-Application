@@ -2,9 +2,8 @@
 
 <section class="ai-feature" aria-labelledby="ai-title">
   <header class="ai-heading">
-    <p class="ai-eyebrow">Aureo / AI Feature</p>
     <h1 id="ai-title">Du. Am Steuer.</h1>
-    <p class="muted">Lade ein Foto von dir hoch: Google Gemini erkennt deinen Look, und wir setzen dich als Illustration ans Steuer deines konfigurierten Aureo.</p>
+    <p class="muted">Lade ein Foto von dir hoch: Aureo AI erkennt deinen Look und setzt dich als Illustration ans Steuer deines konfigurierten Aureo.</p>
   </header>
 
   <% if (apiError) { %>
@@ -26,7 +25,10 @@
           <img id="ai-car-image" alt="Dein konfiguriertes Fahrzeug" />
           <div>
             <strong id="ai-car-name"></strong>
-            <ul class="ai-car-config muted" id="ai-car-config"></ul>
+            <details class="ai-car-details">
+              <summary>Ausstattung anzeigen</summary>
+              <ul class="ai-car-config muted" id="ai-car-config"></ul>
+            </details>
           </div>
         </div>
         <div class="ai-empty" id="ai-car-empty">
@@ -55,32 +57,42 @@
 
         <label class="ai-consent">
           <input type="checkbox" id="ai-consent" />
-          <span>Ich bin damit einverstanden, dass mein Foto zur Analyse an Google Gemini gesendet wird. Es wird von Aureo nicht gespeichert.</span>
+          <span>Ich bin damit einverstanden, dass mein Foto zur Analyse an Google (Gemini) übermittelt wird. Aureo speichert es nicht.</span>
         </label>
 
-        <button type="submit" class="btn ai-submit" id="ai-submit" disabled>Bild erstellen</button>        <p class="ai-status muted" id="ai-status" role="status" aria-live="polite"></p>
+        <button type="submit" class="btn ai-submit" id="ai-submit" disabled>Bild erstellen</button>
+        <p class="ai-status muted" id="ai-status" role="status" aria-live="polite"></p>
       </section>
 
       <section class="card ai-step ai-result-card" aria-labelledby="ai-result-title">
         <p class="ai-eyebrow">03 / Ergebnis</p>
-        <h2 id="ai-result-title">Dein Moment</h2>
+        <h2 id="ai-result-title">Dein Moment. <span class="ai-title-accent">Du. Am Steuer.</span></h2>
         <div class="ai-result" id="ai-result" aria-busy="false">
           <p class="muted" id="ai-result-empty">Hier erscheint dein Bild.</p>
-          <div class="ai-loader" id="ai-loader" hidden><span></span><p id="ai-loader-text">Gemini schaut sich dein Foto an …</p></div>
-          <img id="ai-result-image" alt="Illustration: du in deinem Aureo" hidden />
+          <div class="ai-loader" id="ai-loader" hidden><span></span><p id="ai-loader-text">Aureo AI analysiert dein Foto …</p></div>
+          <button type="button" class="ai-zoom" id="ai-zoom" aria-label="Bild groß anzeigen" hidden><img id="ai-result-image" alt="Illustration: du in deinem Aureo" /></button>
         </div>
         <div class="ai-actions" id="ai-actions" hidden>
           <a class="btn" id="ai-download" download="aureo-portrait.png">Herunterladen</a>
           <button type="button" class="btn btn-outline" id="ai-retry">Nochmal versuchen</button>
         </div>
         <details class="ai-traits" id="ai-traits" hidden>
-          <summary>Was Gemini erkannt hat</summary>
+          <summary>Was Aureo AI erkannt hat</summary>
           <dl id="ai-traits-list"></dl>
         </details>
-        <p class="muted ai-note">Merkmale und Spruch von Google Gemini, Illustration von Aureo. Ergebnisse können abweichen.</p>
+        <p class="muted ai-note">Klicke auf das Bild für die große Ansicht. Erstellt mit Aureo AI · powered by Google Gemini. Ergebnisse können abweichen.</p>
       </section>
     </form>
-    <noscript><p class="stub-note">Aktiviere JavaScript, um das AI Feature zu nutzen.</p></noscript>
+
+    <dialog class="ai-lightbox" id="ai-lightbox" aria-label="Dein Moment. Du. Am Steuer.">
+      <button type="button" class="ai-lightbox-back" id="ai-lightbox-close">← Zurück</button>
+      <a class="btn ai-lightbox-download" id="ai-lightbox-download" download="aureo-portrait.png">Herunterladen</a>
+      <figure>
+        <img id="ai-lightbox-image" alt="Illustration: du in deinem Aureo" />
+        <figcaption>Dein Moment. <strong>Du. Am Steuer.</strong></figcaption>
+      </figure>
+    </dialog>
+    <noscript><p class="stub-note">Aktiviere JavaScript, um Aureo AI zu nutzen.</p></noscript>
     <script type="module" src="/js/ai.js"></script>
   <% } %>
 </section>

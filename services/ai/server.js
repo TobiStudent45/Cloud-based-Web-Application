@@ -23,7 +23,7 @@ const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 // Allowed values for the description; ai-portrait.js has a drawing for each of them.
 const AVATAR = {
-  hairStyle: ["bald", "buzz", "short", "sidepart", "curly", "afro", "long-straight", "long-wavy", "bun", "ponytail"],
+  hairStyle: ["bald", "buzz", "short", "sidepart", "pixie", "bob", "medium", "curly", "afro", "long-straight", "long-wavy", "bun", "ponytail"],
   facialHair: ["none", "stubble", "mustache", "goatee", "full-beard"],
   glasses: ["none", "round", "rectangular", "sunglasses"],
   headwear: ["none", "cap", "beanie"],
@@ -37,7 +37,11 @@ const AVATAR_SCHEMA = {
     personFound: { type: "BOOLEAN" },
     skinTone: { type: "STRING", description: "Hex colour of the face skin, e.g. #e0b394" },
     hairColor: { type: "STRING", description: "Hex colour of the hair (or beard if bald)" },
-    hairStyle: { type: "STRING", enum: AVATAR.hairStyle },
+    hairStyle: {
+      type: "STRING",
+      enum: AVATAR.hairStyle,
+      description: "short = short cut with forehead free; pixie = very short cut with a fringe swept over the forehead; bob = chin-length, rounded cut covering the ears; medium = shoulder-length; long = below the shoulders",
+    },
     eyeColor: { type: "STRING", description: "Hex colour of the iris" },
     facialHair: { type: "STRING", enum: AVATAR.facialHair },
     glasses: { type: "STRING", enum: AVATAR.glasses },
@@ -67,8 +71,17 @@ function parseDataUrl(value) {
   return { mimeType: match[1], data: match[2] };
 }
 
+// Gemini sometimes writes umlauts as HTML entities ("p&uuml;nktlich"); turn them back into real characters.
+const ENTITIES = { auml: "ä", ouml: "ö", uuml: "ü", Auml: "Ä", Ouml: "Ö", Uuml: "Ü", szlig: "ß", amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", nbsp: " ", eacute: "é", egrave: "è", agrave: "à", hellip: "…", ndash: "–", mdash: "—", euro: "€" };
+function decodeEntities(text) {
+  return text
+    .replace(/&#x([0-9a-f]+);/gi, (m, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (m, dec) => String.fromCodePoint(Number(dec)))
+    .replace(/&([a-z]+);/gi, (m, name) => ENTITIES[name] ?? m);
+}
+
 function cleanText(value, max) {
-  return typeof value === "string" ? value.replace(/[\r\n\t]+/g, " ").trim().slice(0, max) : "";
+  return typeof value === "string" ? decodeEntities(value).replace(/[\r\n\t]+/g, " ").trim().slice(0, max) : "";
 }
 
 // Keeps only values the browser can draw; anything unexpected falls back to a sane default.
@@ -93,9 +106,9 @@ function sanitizeAvatar(raw) {
 function geminiErrorMessage(status, body) {
   if (status === 400 && /API_KEY|API key/i.test(JSON.stringify(body))) return "Der Gemini-API-Schlüssel ist ungültig.";
   if (status === 403) return "Der Gemini-API-Schlüssel hat keinen Zugriff auf das Modell.";
-  if (status === 429) return "Das kostenlose Gemini-Kontingent ist gerade aufgebraucht. Bitte später erneut versuchen.";
-  if (status === 503) return "Gemini ist gerade überlastet. Bitte in ein paar Sekunden erneut versuchen.";
-  return "Gemini hat die Anfrage abgelehnt.";
+  if (status === 429) return "Aureo AI ist gerade ausgelastet. Bitte in ein paar Minuten erneut versuchen.";
+  if (status === 503) return "Aureo AI ist gerade überlastet. Bitte in ein paar Sekunden erneut versuchen.";
+  return "Aureo AI konnte die Anfrage nicht bearbeiten.";
 }
 
 app.post("/avatar", async (req, res) => {
@@ -114,6 +127,7 @@ app.post("/avatar", async (req, res) => {
     "Do not guess or mention age, ethnicity, gender or any other sensitive traits; describe only visual features.",
     `Also write a short, light-hearted, kind German caption (max 80 characters) about this person driving their new ${carName}.`,
     "Never make fun of the person's appearance.",
+    "Write the caption as plain text with real German letters (ä, ö, ü, ß), never HTML entities.",
     "If the photo shows no clearly visible human face, set personFound to false.",
   ].join(" ");
   const request = JSON.stringify({
@@ -154,7 +168,7 @@ app.post("/avatar", async (req, res) => {
       raw = JSON.parse(text);
     } catch {
       console.warn(`[${SERVICE_NAME}] Antwort war kein JSON (Grund: ${body?.candidates?.[0]?.finishReason || body?.promptFeedback?.blockReason || "unbekannt"})`);
-      return res.status(422).json({ error: "Gemini konnte das Foto nicht auswerten. Bitte ein anderes Foto versuchen." });
+      return res.status(422).json({ error: "Aureo AI konnte das Foto nicht auswerten. Bitte ein anderes Foto versuchen." });
     }
     if (raw.personFound === false) {
       return res.status(422).json({ error: "Auf dem Foto wurde kein Gesicht erkannt. Bitte ein Foto verwenden, auf dem dein Gesicht gut zu sehen ist." });
@@ -165,7 +179,7 @@ app.post("/avatar", async (req, res) => {
     const timedOut = err?.name === "TimeoutError" || err?.name === "AbortError";
     console.error(`[${SERVICE_NAME}] Gemini-Anfrage fehlgeschlagen: ${err?.message}`);
     res.status(timedOut ? 504 : 502).json({
-      error: timedOut ? "Gemini hat zu lange gebraucht. Bitte erneut versuchen." : "Gemini ist nicht erreichbar.",
+      error: timedOut ? "Aureo AI hat zu lange gebraucht. Bitte erneut versuchen." : "Aureo AI ist gerade nicht erreichbar.",
     });
   }
 });

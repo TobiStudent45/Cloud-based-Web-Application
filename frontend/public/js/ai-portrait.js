@@ -154,6 +154,19 @@ function hairShapes(style) {
       back: "M-43 -20 C-50 -62 -22 -72 0 -72 C22 -72 50 -62 43 -20 C56 10 44 30 54 50 C60 64 46 78 30 78 C10 82 -10 82 -30 78 C-46 78 -60 64 -54 50 C-44 30 -56 10 -43 -20 Z",
       front: "M-43 14 C-49 -50 -22 -69 0 -67 C24 -67 49 -50 43 14 C40 -18 31 -38 12 -43 C-4 -37 -26 -33 -36 -14 C-39 -4 -41 4 -43 14 Z",
     },
+    pixie: {
+      front: "M-40 -4 C-46 -56 -18 -70 6 -66 C32 -64 46 -48 40 -6 C38 -26 32 -40 22 -42 C8 -38 -6 -30 -24 -24 C-32 -20 -37 -14 -40 -4 Z",
+      lines: "M14 -60 Q2 -46 -18 -30 M24 -56 Q16 -44 4 -36",
+    },
+    bob: {
+      back: "M-48 -20 C-52 -66 -22 -76 0 -76 C22 -76 52 -66 48 -20 C50 4 50 22 44 34 C36 38 30 36 26 30 L-26 30 C-30 36 -36 38 -44 34 C-50 22 -50 4 -48 -20 Z",
+      front: "M-46 30 C-52 -10 -46 -60 -4 -66 C34 -68 52 -46 46 30 C40 30 36 26 36 14 C38 -12 34 -30 20 -38 C4 -34 -18 -40 -30 -30 C-38 -20 -38 4 -36 16 C-36 26 -40 30 -46 30 Z",
+      lines: "M-4 -64 Q-20 -50 -30 -32",
+    },
+    medium: {
+      back: "M-44 -20 C-49 -62 -22 -72 0 -72 C22 -72 49 -62 44 -20 L50 40 C52 48 46 52 38 50 C14 56 -14 56 -38 50 C-46 52 -52 48 -50 40 Z",
+      front: "M-43 14 C-49 -50 -22 -69 0 -67 C24 -67 49 -50 43 14 C40 -18 31 -38 12 -43 C-4 -37 -26 -33 -36 -14 C-39 -4 -41 4 -43 14 Z",
+    },
     bun: { back: "M-15 -66 a16 15 0 1 0 30 0 a16 15 0 1 0 -30 0 Z", front: "M-40 -12 C-42 -52 -22 -62 0 -62 C22 -62 42 -52 40 -12 C34 -36 20 -46 0 -46 C-20 -46 -34 -36 -40 -12 Z" },
     ponytail: { back: "M26 -48 C56 -40 60 -4 52 30 C48 50 40 62 32 66 C38 30 34 -10 20 -34 Z", front: "M-40 -12 C-42 -52 -22 -62 0 -62 C22 -62 42 -52 40 -12 C34 -36 20 -46 0 -46 C-20 -46 -34 -36 -40 -12 Z" },
     bald: {},
@@ -336,20 +349,24 @@ export function renderScene({ carImage, bbox, carId, avatar, scene, carName, cap
   <rect y="${H - 190}" width="${W}" height="190" fill="url(#caption-fade)"/>
   <text x="56" y="${H - 58 - lines.length * 36}" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="600" letter-spacing="3" fill="#fff" opacity=".8">AUREO · ${esc((carName || "").toUpperCase())}</text>
   ${captionSvg}
-  <text x="${W - 40}" y="${H - 50}" text-anchor="end" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="14" fill="#fff" opacity=".7">Porträt nach Analyse durch Google Gemini</text>
+  <text x="${W - 40}" y="${H - 50}" text-anchor="end" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="14" fill="#fff" opacity=".7">Du. Am Steuer. · Aureo AI</text>
 </svg>`;
 }
 
-// Converts the SVG to a PNG data URL (for display and download).
+// Converts the SVG to a PNG data URL (for display and download), at twice the size so it stays sharp
+// in the large view and on high-resolution screens.
+const OUTPUT_SCALE = 2;
 export function svgToPng(svg) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
     const img = new Image();
     img.onload = () => {
       const canvas = document.createElement("canvas");
-      canvas.width = W;
-      canvas.height = H;
-      canvas.getContext("2d").drawImage(img, 0, 0, W, H);
+      canvas.width = W * OUTPUT_SCALE;
+      canvas.height = H * OUTPUT_SCALE;
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(url);
       try {
         resolve(canvas.toDataURL("image/png"));
