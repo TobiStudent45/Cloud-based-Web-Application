@@ -122,8 +122,6 @@ body:has(.r2s-stage) .page { max-width: none; padding: 0; }
 .r2s-drive[data-jet="false"] .r2s-controls .r2s-mystery { opacity: .45; filter: grayscale(.7); animation: none; }
 
 /* button in the configurator (script: road2supercar-configurator.js) */
-.road-open { display: inline-block; margin-top: 12px; }
-.road-open[hidden] { display: none; }
 
 @media (max-width: 900px) {
   .r2s-controls { width: 150px; padding: 10px; }

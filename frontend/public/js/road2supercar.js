@@ -417,6 +417,32 @@ async function main() {
     snap = false;
   }
   $("#r2s-drive").addEventListener("click", startDrive);
+
+  // "Fahrzeug bestellen": the saved configuration goes into the cart; a standard car is saved first (all options original).
+  const orderButton = $("#r2s-order");
+  async function postJson(url, body) {
+    const response = await fetch(url, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "Status " + response.status);
+    return data;
+  }
+  orderButton.addEventListener("click", async () => {
+    if (!current?.car || orderButton.disabled) return;
+    orderButton.disabled = true;
+    orderButton.textContent = "Wird in den Warenkorb gelegt …";
+    try {
+      const configurationId = current.snapshot?.id
+        || (await postJson("/api/configurator/configurations", { carId: current.car.id, selections: {} })).id;
+      const cart = await postJson("/api/cart/items", { type: "configuration", configurationId });
+      document.dispatchEvent(new CustomEvent("cart:changed", { detail: cart }));
+      location.href = "/shoppingcart";
+    } catch (error) {
+      orderButton.textContent = "Fehler: " + error.message;
+      setTimeout(() => { orderButton.textContent = "Fahrzeug bestellen"; orderButton.disabled = false; }, 2500);
+    }
+  });
   $("#r2s-back").addEventListener("click", () => play(current, { replayOnly: true }));
   window.addEventListener("keydown", (event) => { if (event.code === "Escape" && mode === "drive") play(current, { replayOnly: true }); });
 

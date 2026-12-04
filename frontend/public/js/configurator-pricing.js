@@ -182,8 +182,26 @@ export function createPricing(root) {
     }
   });
 
+  async function save() {
+    if (!quote || !state || saving) throw new Error("Die Konfiguration ist noch nicht bereit.");
+    saving = true;
+    updateActions();
+    message("Deine Konfiguration wird gespeichert …");
+    try {
+      const snapshot = await persistCurrentQuote();
+      message("Konfiguration gespeichert.");
+      return snapshot;
+    } catch (error) {
+      message("Konfiguration konnte nicht gespeichert werden: " + error.message, true);
+      throw error;
+    } finally {
+      saving = false;
+      updateActions();
+    }
+  }
+
   return {
-    update, reset, message,
+    update, reset, message, save,
     remember(snapshot) {
       const body = { carId: snapshot.vehicle.id, selections: Object.fromEntries(snapshot.selections.map((selection) => [selection.groupId, selection.choiceId])) };
       saved.set(stable(body), snapshot);

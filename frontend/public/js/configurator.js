@@ -4,6 +4,7 @@ const root = document.querySelector("#car-configurator");
 
 if (root) {
   const pricing = createPricing(root);
+  root.saveConfiguration = () => pricing.save();
   const buttons = [...root.querySelectorAll("[data-car-id]")];
   const host = root.querySelector("#car-viewer-host");
   const stage = root.querySelector("#car-stage");

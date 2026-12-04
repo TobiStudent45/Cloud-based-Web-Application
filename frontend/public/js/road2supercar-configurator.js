@@ -1,22 +1,31 @@
 // Road2Supercar add-on for the configurator page (kept separate so configurator.js stays untouched).
-// The pricing module exposes the current saved configuration on the configurator element.
-// This script shows the button "Mit diesem Auto auf die Strecke" and remembers the id in the
-// browser (localStorage), so /road2supercar can also be opened directly later and still drives this car.
+// Button "Fahrzeug fahren · Road2Supercar" next to "Mich im Auto sehen": saves the current configuration,
+// remembers its id in the browser (localStorage) and opens /road2supercar with this car.
 
 const root = document.querySelector("#car-configurator");
-const road = document.querySelector("#road-open");
+const road = root?.querySelector("#road-open");
+const order = root?.querySelector("#order-car-configuration");
 
-if (root && road) {
-  const sync = () => {
-    const id = root.dataset.savedConfiguration;
-    if (!id) {
-      road.hidden = true;
-      return;
-    }
-    try { localStorage.setItem("r2s-configuration", id); } catch { /* storage may be blocked */ }
-    road.href = "/road2supercar?configuration=" + encodeURIComponent(id);
-    road.hidden = false;
-  };
-  new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ["data-saved-configuration"] });
+if (root && road && order) {
+  // Ready as soon as a price exists: the same moment "Fahrzeug bestellen" becomes clickable.
+  let busy = false;
+  const sync = () => { if (!busy) road.disabled = order.disabled; };
+  new MutationObserver(sync).observe(order, { attributes: true, attributeFilter: ["disabled"] });
   sync();
+
+  road.addEventListener("click", async () => {
+    if (road.disabled || !root.saveConfiguration) return;
+    busy = true;
+    road.disabled = true;
+    road.textContent = "Wird gespeichert …";
+    try {
+      const snapshot = await root.saveConfiguration();
+      try { localStorage.setItem("r2s-configuration", snapshot.id); } catch { /* storage may be blocked */ }
+      location.href = "/road2supercar?configuration=" + encodeURIComponent(snapshot.id);
+    } catch {
+      busy = false;
+      road.textContent = "Fahrzeug fahren · Road2Supercar";
+      sync();
+    }
+  });
 }
