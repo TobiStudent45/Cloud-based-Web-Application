@@ -1,4 +1,4 @@
-# Car Manufacturer — Aureo
+# Car Manufacturer Aureo
 
 Cloud-native Microservices Web-App (HHZ Reutlingen, Gruppenprojekt).
 Ein fiktiver Automobilhersteller mit 3D-Fahrzeugkonfigurator, Merchandise-Shop,
