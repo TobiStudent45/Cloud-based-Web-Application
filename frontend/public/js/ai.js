@@ -3,6 +3,7 @@
 //   into the real car photographed in the configurator (sessionStorage "aureo-ai-car", see ai-configurator.js).
 
 import { measureCar, renderScene, svgToPng } from "/js/ai-portrait.js";
+import { renderSharpCar } from "/js/ai-car-shot.js";
 
 const CAR_KEY = "aureo-ai-car";
 const MAX_SIDE = 1024;
@@ -77,6 +78,19 @@ if (form) {
 
   const car = readCar();
   let carBox = null;
+  // The configurator only hands over a quick small shot (fast page change). The sharp car for the
+  // portrait is rendered here in the background from the saved 3D data; if that fails, the quick
+  // shot is used.
+  let sharpCar = null;
+  function prepareSharpCar() {
+    if (!sharpCar && car?.scene) {
+      sharpCar = renderSharpCar(car.scene).then((image) => {
+        car.image = image;
+        carBox = null;
+      }).catch(() => {});
+    }
+    return sharpCar;
+  }
   let selfie = null;
   let busy = false;
   let lastAvatar = null;
@@ -124,6 +138,7 @@ if (form) {
     drop.classList.add("has-image");
     lastAvatar = null;
     updateButton();
+    prepareSharpCar();
   }
 
   fileInput.addEventListener("change", () => useFile(fileInput.files[0]));
@@ -207,6 +222,7 @@ if (form) {
     if (busy || !car || !selfie || !consent.checked) return;
     setBusy(true, "Aureo AI analysiert dein Foto …");
     try {
+      prepareSharpCar();
       const response = await fetch("/api/ai/avatar", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -217,6 +233,7 @@ if (form) {
       if (!response.ok || !body.avatar) throw new Error(body.error || "Die Anfrage ist fehlgeschlagen.");
       lastAvatar = body.avatar;
       loaderText.textContent = "Wir setzen dich in deinen Aureo …";
+      await prepareSharpCar();
       await draw(lastAvatar);
       showTraits(lastAvatar);
       setBusy(false);
